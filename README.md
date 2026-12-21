@@ -1,38 +1,32 @@
-
 # AI-Generated ML Code Evaluator
 
-A Python-based portfolio project that evaluates sample Python and machine learning programs by checking execution results, detecting runtime errors, comparing expected output, and validating ML evaluation metrics.
+A Python-based portfolio project for evaluating sample Python programs and machine learning classification solutions through automated execution, output validation, metric checks, and test reporting.
 
-## Project Overview
+## Overview
 
-This project demonstrates a basic automated evaluation workflow for AI-generated Python and ML code.
+The AI-Generated ML Code Evaluator is designed to demonstrate practical skills in Python execution, debugging, automated testing, and machine learning evaluation.
 
-It runs sample solutions, captures their output, checks evaluation criteria, and generates JSON and CSV reports.
+It runs predefined sample programs, captures execution errors, measures execution time, validates expected outputs, and checks machine learning evaluation metrics against configurable thresholds.
 
 ## Features
 
-- Execute Python sample solutions.
-- Detect runtime errors.
-- Identify incorrect output.
-- Measure execution time.
-- Validate ML classification metrics.
-- Check Accuracy, Precision, Recall and F1 Score.
-- Capture confusion matrices.
-- Generate JSON evaluation reports.
-- Export evaluation results to CSV.
-- Run automated tests using pytest.
+- **Python Code Execution:** Runs predefined Python sample solutions in separate processes.
+- **Output Validation:** Compares actual program output with the expected result.
+- **Error Detection:** Identifies execution errors and missing files.
+- **Execution Time Measurement:** Records the time taken by each sample program.
+- **ML Metric Validation:** Checks Accuracy, Precision, Recall, and F1 Score against configurable thresholds.
+- **Confusion Matrix Handling:** Extracts and records a confusion matrix from the ML sample output.
+- **JSON Reporting:** Generates a structured evaluation report.
+- **CSV Reporting:** Converts evaluation results into a CSV file.
+- **Automated Testing:** Uses pytest to verify evaluator behaviour.
 
-## Technologies Used
+## Technology Stack
 
 - Python
-- NumPy
-- Pandas
-- Scikit-learn
-- Pytest
-- JSON
-- CSV
-- VS Code
-- Git
+- scikit-learn
+- NumPy (used through the scikit-learn environment)
+- pytest
+- Git and GitHub
 
 ## Project Structure
 
@@ -41,85 +35,135 @@ AI-Generated-ML-Code-Evaluator/
 │
 ├── main.py
 ├── generate_csv_report.py
-├── reports/
-│   ├── evaluation_report.json
-│   └── evaluation_report.csv
+├── requirements.txt
+├── README.md
+├── .gitignore
+│
 ├── sample_solutions/
 │   ├── correct_solution.py
 │   ├── incorrect_solution.py
 │   ├── buggy_solution.py
 │   └── ml_classification_solution.py
+│
 └── tests/
     └── test_evaluator.py
 ```
 
-## Sample Evaluation Results
+Generated reports are stored locally in the `reports/` directory and excluded from Git using `.gitignore`.
 
-| Sample | Expected Evaluation |
-|---|---|
-| correct_solution.py | PASS |
-| incorrect_solution.py | FAIL - OUTPUT MISMATCH |
-| buggy_solution.py | EXECUTION ERROR |
-| ml_classification_solution.py | PASS |
+## Installation
 
-### ML Classification Metrics
-
-The sample Logistic Regression model was evaluated using the Iris dataset.
-
-| Metric | Result |
-|---|---:|
-| Accuracy | 0.9667 |
-| Precision | 0.9697 |
-| Recall | 0.9667 |
-| F1 Score | 0.9666 |
-
-## Automated Testing
-
-The project currently includes seven pytest tests.
-
-Latest verified result:
-
-**7 passed, 0 failed**
-
-## How to Run
-
-1. Install Python.
-2. Install required packages:
+### 1. Clone the repository
 
 ```bash
-python -m pip install numpy pandas scikit-learn pytest
+git clone https://github.com/suryanarayan-singh/AI-Generated-ML-Code-Evaluator.git
 ```
 
-3. Run the evaluator:
+### 2. Open the project directory
+
+```bash
+cd AI-Generated-ML-Code-Evaluator
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## Usage
+
+### 1. Run the evaluator
 
 ```bash
 python main.py
 ```
 
-4. Generate the CSV report:
+The evaluator processes the predefined sample solutions and generates a JSON report.
+
+### 2. Generate the CSV report
 
 ```bash
 python generate_csv_report.py
 ```
 
-5. Run automated tests:
+The CSV report is generated from the JSON evaluation results.
+
+### 3. Run automated tests
 
 ```bash
 python -m pytest tests -v
 ```
 
-## Limitations and Future Improvements
+## Sample Evaluation Scenarios
 
-- Add stronger validation for different types of Python and ML programs.
-- Improve structured output parsing.
-- Add more test cases and datasets.
-- Improve execution isolation and resource restrictions.
-- Develop a more flexible evaluation framework.
+| Sample | Purpose |
+|---|---|
+| `correct_solution.py` | Checks expected output validation |
+| `incorrect_solution.py` | Checks output mismatch detection |
+| `buggy_solution.py` | Checks runtime error detection |
+| `ml_classification_solution.py` | Checks ML metrics and confusion matrix |
 
-**Security note:** The current subprocess-based evaluator is not a secure sandbox. Only run trusted sample code. Do not execute untrusted external code with this version.
+## Machine Learning Evaluation
 
-## Project Status
+The current ML sample uses a Logistic Regression classifier on the Iris dataset with scikit-learn.
 
-Portfolio MVP — actively developed.
+The evaluator checks these metrics against configurable minimum thresholds:
 
-Built to demonstrate Python programming, ML evaluation, automated testing, debugging, and report generation.
+| Metric | Minimum threshold |
+|---|---:|
+| Accuracy | 0.95 |
+| Precision | 0.95 |
+| Recall | 0.95 |
+| F1 Score | 0.95 |
+
+It also extracts the confusion matrix printed by the sample program.
+
+These values represent the current sample configuration, not a general benchmark standard.
+
+## Testing
+
+The project currently has **7 automated pytest tests**, covering:
+
+- Correct output validation
+- Incorrect output detection
+- Runtime error detection
+- ML classification evaluation
+- ML metric validation
+- Confusion matrix handling
+- CSV report generation
+
+The current local test run completed successfully:
+
+```text
+7 passed
+```
+
+## Current Limitations and Security
+
+- The evaluator currently processes predefined local sample files.
+- ML metrics are read from the sample program's printed output and checked against configured thresholds.
+- The current execution mechanism uses Python subprocesses with a timeout. It is **not a secure sandbox** for executing arbitrary or untrusted code.
+- Only trusted local sample programs should be executed.
+- Further work is needed for isolated execution, resource limits, broader test coverage, and more comprehensive ML benchmarking.
+
+## Future Improvements
+
+- Add regression model evaluation.
+- Add more classification datasets and test cases.
+- Improve structured result validation.
+- Add stronger edge-case and robustness testing.
+- Introduce secure isolated code execution.
+- Expand evaluation reports and benchmarking capabilities.
+
+## Author
+
+**Suryanarayan Singh**
+
+GitHub: https://github.com/suryanarayan-singh
+
+LinkedIn: https://www.linkedin.com/in/suryanarayan-singh-57095a299
+
+---
+
+This project is developed as a practical portfolio project to demonstrate Python programming, automated testing, debugging, and machine learning evaluation skills.
