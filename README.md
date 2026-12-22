@@ -4,40 +4,44 @@ A Python-based portfolio project for evaluating sample Python programs and machi
 
 ## Overview
 
-The AI-Generated ML Code Evaluator is designed to demonstrate practical skills in Python execution, debugging, automated testing, and machine learning evaluation.
+The AI-Generated ML Code Evaluator demonstrates practical skills in Python programming, debugging, automated testing, and machine learning evaluation.
 
 It runs predefined sample programs, captures execution errors, measures execution time, validates expected outputs, and checks machine learning evaluation metrics against configurable thresholds.
+
+The project also includes automated testing with pytest and a GitHub Actions workflow for Continuous Integration (CI).
 
 ## Features
 
 - **Python Code Execution:** Runs predefined Python sample solutions in separate processes.
-- **Output Validation:** Compares actual program output with the expected result.
-- **Error Detection:** Identifies execution errors and missing files.
+- **Output Validation:** Compares actual program output with expected results.
+- **Error Detection:** Identifies runtime errors, missing files, and execution failures.
 - **Execution Time Measurement:** Records the time taken by each sample program.
-- **ML Metric Validation:** Checks Accuracy, Precision, Recall, and F1 Score against configurable thresholds.
+- **ML Metric Validation:** Checks Accuracy, Precision, Recall, and F1 Score against configurable minimum thresholds.
 - **Confusion Matrix Handling:** Extracts and records a confusion matrix from the ML sample output.
-- **JSON Reporting:** Generates a structured evaluation report.
-- **CSV Reporting:** Converts evaluation results into a CSV file.
+- **JSON Reporting:** Generates a structured evaluation report in JSON format.
+- **CSV Reporting:** Converts evaluation results into a CSV report.
 - **Automated Testing:** Uses pytest to verify evaluator behaviour.
+- **Continuous Integration (CI):** Uses GitHub Actions to automatically run tests on pushes and pull requests.
+- **Manual Workflow Execution:** Supports manually triggering the GitHub Actions test workflow.
 
 ## Technology Stack
 
 - Python
 - scikit-learn
-- NumPy (used through the scikit-learn environment)
+- NumPy
 - pytest
-- Git and GitHub
+- Git
+- GitHub
+- GitHub Actions
 
 ## Project Structure
 
 ```text
 AI-Generated-ML-Code-Evaluator/
 │
-├── main.py
-├── generate_csv_report.py
-├── requirements.txt
-├── README.md
-├── .gitignore
+├── .github/
+│   └── workflows/
+│       └── python-tests.yml
 │
 ├── sample_solutions/
 │   ├── correct_solution.py
@@ -45,11 +49,16 @@ AI-Generated-ML-Code-Evaluator/
 │   ├── buggy_solution.py
 │   └── ml_classification_solution.py
 │
-└── tests/
-    └── test_evaluator.py
+├── tests/
+│   └── test_evaluator.py
+│
+├── reports/                  # Generated locally; Git-ignored
+├── main.py
+├── generate_csv_report.py
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
-
-Generated reports are stored locally in the `reports/` directory and excluded from Git using `.gitignore`.
 
 ## Installation
 
@@ -79,7 +88,7 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-The evaluator processes the predefined sample solutions and generates a JSON report.
+The evaluator processes the predefined sample solutions, checks their outputs and execution status, and generates a JSON report.
 
 ### 2. Generate the CSV report
 
@@ -108,7 +117,7 @@ python -m pytest tests -v
 
 The current ML sample uses a Logistic Regression classifier on the Iris dataset with scikit-learn.
 
-The evaluator checks these metrics against configurable minimum thresholds:
+The evaluator checks the following metrics against configured minimum thresholds:
 
 | Metric | Minimum threshold |
 |---|---:|
@@ -117,13 +126,13 @@ The evaluator checks these metrics against configurable minimum thresholds:
 | Recall | 0.95 |
 | F1 Score | 0.95 |
 
-It also extracts the confusion matrix printed by the sample program.
+It also extracts and records the confusion matrix printed by the sample program.
 
-These values represent the current sample configuration, not a general benchmark standard.
+These values represent the current sample configuration and are not universal benchmark standards.
 
 ## Testing
 
-The project currently has **7 automated pytest tests**, covering:
+The project currently includes **7 automated pytest tests**, covering:
 
 - Correct output validation
 - Incorrect output detection
@@ -133,26 +142,47 @@ The project currently has **7 automated pytest tests**, covering:
 - Confusion matrix handling
 - CSV report generation
 
-The current local test run completed successfully:
+The local automated test suite completed successfully:
 
 ```text
 7 passed
 ```
 
+The GitHub Actions workflow also completed successfully, confirming that the automated test suite runs in the CI environment.
+
+### GitHub Actions Workflow
+
+The project includes a GitHub Actions workflow located at:
+
+```text
+.github/workflows/python-tests.yml
+```
+
+The workflow:
+
+1. Checks out the repository.
+2. Sets up Python 3.12.
+3. Installs project dependencies.
+4. Runs the pytest test suite.
+
+It is configured to run automatically on pushes and pull requests targeting the `main` branch. It also supports manual execution through the GitHub Actions interface.
+
 ## Current Limitations and Security
 
 - The evaluator currently processes predefined local sample files.
 - ML metrics are read from the sample program's printed output and checked against configured thresholds.
-- The current execution mechanism uses Python subprocesses with a timeout. It is **not a secure sandbox** for executing arbitrary or untrusted code.
+- The current execution mechanism uses Python subprocesses with a timeout.
+- A subprocess timeout alone does **not** provide secure isolation or sandboxing for arbitrary code.
 - Only trusted local sample programs should be executed.
-- Further work is needed for isolated execution, resource limits, broader test coverage, and more comprehensive ML benchmarking.
+
+Further work is required for secure isolated execution, resource limits, broader test coverage, and more comprehensive ML benchmarking.
 
 ## Future Improvements
 
 - Add regression model evaluation.
 - Add more classification datasets and test cases.
 - Improve structured result validation.
-- Add stronger edge-case and robustness testing.
+- Add more edge-case and robustness tests.
 - Introduce secure isolated code execution.
 - Expand evaluation reports and benchmarking capabilities.
 
@@ -160,9 +190,8 @@ The current local test run completed successfully:
 
 **Suryanarayan Singh**
 
-GitHub: https://github.com/suryanarayan-singh
-
-LinkedIn: https://www.linkedin.com/in/suryanarayan-singh-57095a299
+- GitHub: https://github.com/suryanarayan-singh
+- LinkedIn: https://www.linkedin.com/in/suryanarayan-singh-57095a299
 
 ---
 
