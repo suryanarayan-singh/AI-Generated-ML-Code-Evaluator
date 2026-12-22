@@ -10,6 +10,10 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 
+# ==================================================
+# PROJECT CONFIGURATION
+# ==================================================
+
 PROJECT_DIR = Path(__file__).parent
 SAMPLE_DIR = PROJECT_DIR / "sample_solutions"
 REPORT_DIR = PROJECT_DIR / "reports"
@@ -23,8 +27,13 @@ SAMPLE_FILES = [
     "ml_classification_solution.py"
 ]
 
-EXPECTED_OUTPUT = "30.0"
+# Expected outputs for normal Python programs
+EXPECTED_OUTPUTS = {
+    "correct_solution.py": "30.0",
+    "incorrect_solution.py": "30.0"
+}
 
+# Minimum ML performance thresholds
 ML_THRESHOLDS = {
     "Accuracy": 0.95,
     "Precision": 0.95,
@@ -32,6 +41,12 @@ ML_THRESHOLDS = {
     "F1 Score": 0.95
 }
 
+EXECUTION_TIMEOUT = 15
+
+
+# ==================================================
+# CODE EVALUATION
+# ==================================================
 
 def evaluate_code(file_name):
 
@@ -50,19 +65,26 @@ def evaluate_code(file_name):
         "error": None
     }
 
+    # Check file availability
     if not file_path.exists():
+
         report["status"] = "FILE NOT FOUND"
+        report["error"] = "Sample file does not exist"
+
         print("STATUS: FILE NOT FOUND")
+
         return report
 
     start_time = time.perf_counter()
 
     try:
+
+        # Execute Python program
         result = subprocess.run(
             [sys.executable, str(file_path)],
             capture_output=True,
             text=True,
-            timeout=15
+            timeout=EXECUTION_TIMEOUT
         )
 
         execution_time = time.perf_counter() - start_time
@@ -75,7 +97,9 @@ def evaluate_code(file_name):
 
         print(f"Execution time: {execution_time:.6f} seconds")
 
+        # Detect runtime errors
         if result.returncode != 0:
+
             report["status"] = "EXECUTION ERROR"
             report["error"] = result.stderr.strip()
 
@@ -84,7 +108,10 @@ def evaluate_code(file_name):
 
             return report
 
-        # ML evaluation
+        # ==========================================
+        # MACHINE LEARNING EVALUATION
+        # ==========================================
+
         if file_name == "ml_classification_solution.py":
 
             all_passed = True
@@ -97,17 +124,22 @@ def evaluate_code(file_name):
                 )
 
                 if match is None:
+
                     report["status"] = "FAIL - METRIC NOT FOUND"
                     report["error"] = f"{metric} not found"
+
                     print(f"STATUS: FAIL - {metric} NOT FOUND")
+
                     return report
 
                 score = float(match.group(1))
 
+                metric_passed = score >= threshold
+
                 report["metrics"][metric] = {
                     "value": score,
                     "minimum_required": threshold,
-                    "passed": score >= threshold
+                    "passed": metric_passed
                 }
 
                 print(
@@ -115,9 +147,10 @@ def evaluate_code(file_name):
                     f"(Minimum: {threshold:.2f})"
                 )
 
-                if score < threshold:
+                if not metric_passed:
                     all_passed = False
 
+            # Validate confusion matrix
             matrix_match = re.search(
                 r"Confusion Matrix:\s*(\[\[.*?\]\])",
                 actual_output,
@@ -125,43 +158,89 @@ def evaluate_code(file_name):
             )
 
             if matrix_match:
-                report["confusion_matrix"] = ast.literal_eval(
-                    matrix_match.group(1)
-                )
 
-                print("Confusion Matrix:")
-                print(report["confusion_matrix"])
+                try:
+
+                    matrix = ast.literal_eval(
+                        matrix_match.group(1)
+                    )
+
+                    if (
+                        not isinstance(matrix, list)
+                        or not matrix
+                        or not all(
+                            isinstance(row, list)
+                            and len(row) == len(matrix)
+                            for row in matrix
+                        )
+                    ):
+                        raise ValueError(
+                            "Confusion matrix must be a non-empty square matrix"
+                        )
+
+                    report["confusion_matrix"] = matrix
+
+                    print("Confusion Matrix:")
+                    print(matrix)
+
+                except (ValueError, SyntaxError) as error:
+
+                    all_passed = False
+                    report["error"] = str(error)
 
             else:
+
                 all_passed = False
                 report["error"] = "Confusion Matrix not found"
 
             report["status"] = (
-                "PASS" if all_passed
+                "PASS"
+                if all_passed
                 else "FAIL - METRIC OR MATRIX CHECK"
             )
 
-        # Normal Python evaluation
-        elif actual_output == EXPECTED_OUTPUT:
+            print(f"STATUS: {report['status']}")
 
-            report["status"] = "PASS"
-
-            print("STATUS: PASS")
-            print(f"Expected: {EXPECTED_OUTPUT}")
-            print(f"Actual:   {actual_output}")
+        # ==========================================
+        # NORMAL PYTHON PROGRAM EVALUATION
+        # ==========================================
 
         else:
 
-            report["status"] = "FAIL - OUTPUT MISMATCH"
+            if file_name not in EXPECTED_OUTPUTS:
 
-            print("STATUS: FAIL - OUTPUT MISMATCH")
-            print(f"Expected: {EXPECTED_OUTPUT}")
-            print(f"Actual:   {actual_output}")
+                report["status"] = "CONFIGURATION ERROR"
+                report["error"] = "Expected output is not configured"
+
+                print("STATUS: CONFIGURATION ERROR")
+                print(report["error"])
+
+                return report
+
+            expected_output = EXPECTED_OUTPUTS[file_name]
+
+            if actual_output == expected_output:
+
+                report["status"] = "PASS"
+
+                print("STATUS: PASS")
+                print(f"Expected: {expected_output}")
+                print(f"Actual:   {actual_output}")
+
+            else:
+
+                report["status"] = "FAIL - OUTPUT MISMATCH"
+
+                print("STATUS: FAIL - OUTPUT MISMATCH")
+                print(f"Expected: {expected_output}")
+                print(f"Actual:   {actual_output}")
 
     except subprocess.TimeoutExpired:
 
         report["status"] = "TIMEOUT"
-        report["error"] = "Execution exceeded 15 seconds"
+        report["error"] = (
+            f"Execution exceeded {EXECUTION_TIMEOUT} seconds"
+        )
 
         print("STATUS: TIMEOUT")
 
@@ -176,6 +255,10 @@ def evaluate_code(file_name):
     return report
 
 
+# ==================================================
+# JSON REPORT GENERATION
+# ==================================================
+
 def generate_report(results):
 
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
@@ -188,29 +271,42 @@ def generate_report(results):
     report_data = {
         "project": "AI-Generated ML Code Evaluator",
         "generated_at": datetime.now(timezone.utc).isoformat(),
+
         "summary": {
             "total_files": len(results),
             "passed": passed,
             "failed_or_errors": len(results) - passed
         },
+
         "results": results
     }
 
     with open(REPORT_FILE, "w", encoding="utf-8") as file:
-        json.dump(report_data, file, indent=4)
+
+        json.dump(
+            report_data,
+            file,
+            indent=4
+        )
 
     print("\nJSON REPORT GENERATED")
     print(f"Report location: {REPORT_FILE}")
 
 
+# ==================================================
+# MAIN PROGRAM
+# ==================================================
+
 if __name__ == "__main__":
 
-    print("AI-GENERATED ML CODE EVALUATOR")
+    print("\nAI-GENERATED ML CODE EVALUATOR")
 
     evaluation_results = []
 
     for sample_file in SAMPLE_FILES:
+
         result = evaluate_code(sample_file)
+
         evaluation_results.append(result)
 
     generate_report(evaluation_results)
